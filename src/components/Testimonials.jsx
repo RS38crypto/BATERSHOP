@@ -1,6 +1,6 @@
-// eslint-disable-next-line no-unused-vars
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 
 const testimonials = [
     {
@@ -35,40 +35,126 @@ const testimonials = [
 ];
 
 const Testimonials = () => {
-    return (
-        <section className="py-20 bg-white">
-            <div className="max-w-6xl mx-auto px-6 text-center">
+    const trackRef = useRef(null);
+    const [activePage, setActivePage] = useState(0);
 
-                <motion.h2
-                    initial={{ opacity: 0, y: -40 }}
+    const scrollByCard = (direction) => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        const card = track.querySelector("article");
+        const gap = 24;
+        const distance = card ? card.offsetWidth + gap : track.clientWidth;
+        track.scrollBy({ left: distance * direction, behavior: "smooth" });
+    };
+
+    const updateActivePage = () => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        const card = track.querySelector("article");
+        if (!card) return;
+
+        const cardDistance = card.offsetWidth + 24;
+        setActivePage(Math.round(track.scrollLeft / cardDistance));
+    };
+
+    const goToPage = (page) => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        const card = track.querySelector("article");
+        if (!card) return;
+
+        track.scrollTo({ left: page * (card.offsetWidth + 24), behavior: "smooth" });
+    };
+
+    return (
+        <section className="py-20 bg-white" id="avaliacoes">
+            <div className="max-w-6xl mx-auto px-6">
+                <motion.div
+                    initial={{ opacity: 0, y: -30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6 }}
                     viewport={{ once: true, amount: 0.15 }}
-                    className="text-3xl md:text-4xl font-bold mb-12"
+                    className="mb-12 text-center"
                 >
-                    O que nossos clientes dizem:
-                </motion.h2>
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                        O que nossos clientes dizem
+                    </h2>
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-gray-600">
+                        <span className="text-xl font-bold text-slate-950">5.0</span>
+                        <div className="flex text-yellow-400" aria-label="5 de 5 estrelas">
+                            {[...Array(5)].map((_, i) => (
+                                <Star key={i} size={18} className="fill-current" />
+                            ))}
+                        </div>
+                        <span>Com base em 6 avaliações no Google</span>
+                    </div>
+                </motion.div>
 
-                <div className="grid md:grid-cols-3 gap-8">
-                    {testimonials.map((item, index) => (
-                        <motion.div
-                            key={item.name}
-                            initial={{ opacity: 0, y: 60 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.45, delay: index * 0.1 }}
-                            viewport={{ once: true, amount: 0.15 }}
-                            className="bg-gray-50 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition"
+                <div className="relative">
+                    <div
+                        ref={trackRef}
+                        onScroll={updateActivePage}
+                        className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scrollbar-hide"
+                        style={{ scrollbarWidth: "none" }}
+                    >
+                        {testimonials.map((item, index) => (
+                            <motion.article
+                                key={item.name}
+                                initial={{ opacity: 0, y: 40 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.45, delay: index * 0.05 }}
+                                viewport={{ once: true, amount: 0.15 }}
+                                className="min-w-[85%] sm:min-w-[48%] lg:min-w-[31.7%] snap-start flex min-h-[320px] flex-col rounded-lg border border-slate-200 bg-slate-50 p-7 text-left shadow-md"
+                            >
+                                <div className="mb-4 flex text-yellow-400" aria-label="5 de 5 estrelas">
+                                    {[...Array(5)].map((_, i) => (
+                                        <Star key={i} size={18} className="fill-current" />
+                                    ))}
+                                </div>
+                                <p className="mb-6 flex-1 text-gray-600 leading-relaxed">"{item.text}"</p>
+                                <div className="border-t border-slate-200 pt-4">
+                                    <h4 className="font-semibold text-slate-950">{item.name}</h4>
+                                    <span className="text-sm text-slate-500">Avaliação no Google</span>
+                                </div>
+                            </motion.article>
+                        ))}
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-center gap-4">
+                        <button
+                            type="button"
+                            onClick={() => scrollByCard(-1)}
+                            aria-label="Avaliações anteriores"
+                            className="grid h-11 w-11 place-items-center rounded-full border border-slate-300 bg-white text-slate-950 transition hover:bg-slate-950 hover:text-white"
                         >
-                            <div className="flex justify-center mb-4">
-                                {[...Array(5)].map((_, i) => (
-                                    <Star key={i} className="text-yellow-400 fill-yellow fill-yellow-400" />
-                                ))}
-                            </div>
+                            <ChevronLeft size={20} />
+                        </button>
 
-                            <p className="text-gray-600 mb-4">"{item.text}"</p>
-                            <h4 className="font-semibold">{item.name}</h4>
-                        </motion.div>
-                    ))}
+                        <div className="flex items-center gap-2" aria-label="Escolher avaliação">
+                            {testimonials.map((item, page) => (
+                                <button
+                                    key={item.name}
+                                    type="button"
+                                    onClick={() => goToPage(page)}
+                                    aria-label={`Ir para a avaliação ${page + 1}`}
+                                    aria-current={activePage === page ? "true" : undefined}
+                                    className={`h-2 rounded-full transition-all ${activePage === page ? "w-7 bg-slate-950" : "w-2 bg-slate-300"}`}
+                                />
+                            ))}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => scrollByCard(1)}
+                            aria-label="Próximas avaliações"
+                            className="grid h-11 w-11 place-items-center rounded-full border border-slate-300 bg-white text-slate-950 transition hover:bg-slate-950 hover:text-white"
+                        >
+                            <ChevronRight size={20} />
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
