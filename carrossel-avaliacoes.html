@@ -310,7 +310,7 @@
   /* ================= NAVEGAÇÃO ================= */
   const prev = $("rv-prev"), next = $("rv-next"), dotsEl = $("rv-dots");
   const maxScroll = () => track.scrollWidth - track.clientWidth;
-  const pages = () => Math.max(1, Math.ceil(track.scrollWidth / track.clientWidth - 0.05));
+  const pages = () => REVIEWS.length;
   const step = () => {
     const c = track.querySelector(".card"); const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     const w = c.offsetWidth + gap;
@@ -328,12 +328,12 @@
     const max = maxScroll(), n = pages();
     const idx = max <= 0 ? 0 : Math.round(track.scrollLeft / max * (n - 1));
     dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === idx));
-    prev.disabled = track.scrollLeft <= 2;
-    next.disabled = track.scrollLeft >= max - 2;
+    prev.disabled = false;
+    next.disabled = false;
   }
   const go = (left) => track.scrollTo({ left, behavior: "smooth" });
-  prev.addEventListener("click", () => go(track.scrollLeft - step()));
-  next.addEventListener("click", () => go(track.scrollLeft + step()));
+  prev.addEventListener("click", () => go(track.scrollLeft <= 2 ? maxScroll() : track.scrollLeft - step()));
+  next.addEventListener("click", () => go(track.scrollLeft >= maxScroll() - 2 ? 0 : track.scrollLeft + step()));
   dotsEl.addEventListener("click", (e) => {
     const d = e.target.closest(".dot"); if (!d) return;
     const n = pages(); go(n <= 1 ? 0 : (+d.dataset.p / (n - 1)) * maxScroll());
