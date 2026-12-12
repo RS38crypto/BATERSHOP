@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliações dos clientes</title>
+<style>
+  /* ============ Tokens (edite aqui para combinar com a sua marca) ============ */
+  .reviews {
+    --ink: #0f172a;
+    --ink-soft: #475569;
+    --ink-muted: #64748b;
+    --surface: #ffffff;
+    --card: #f8fafc;
+    --line: #e2e8f0;
+    --star: #f5a524;
+    --star-off: #d9dee7;
+    --accent: #0f172a;          /* cor do botão principal */
+    --accent-ink: #ffffff;
+    --radius: 20px;
+    --gap: 24px;
+    --per-view: 3;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--surface);
+    padding: clamp(48px, 7vw, 96px) 0;
+  }
+  .reviews *, .reviews *::before, .reviews *::after { box-sizing: border-box; }
+  .reviews__inner { width: min(1120px, 100% - 48px); margin-inline: auto; }
+
+  /* ============ Header ============ */
+  .reviews__head {
+    display: flex; flex-wrap: wrap; align-items: flex-end;
+    justify-content: space-between; gap: 20px 32px; margin-bottom: 36px;
+  }
+  .reviews__title {
+    margin: 0 0 10px; font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+    line-height: 1.15; letter-spacing: -0.02em; font-weight: 800;
+  }
+  .summary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; color: var(--ink-muted); font-size: .9rem; }
+  .summary__score { font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+  .summary__count { font-size: .9rem; }
+  .summary__source { display: inline-flex; align-items: center; gap: 6px; padding-left: 12px; border-left: 1px solid var(--line); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 26px; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; font-size: .95rem;
+    text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    box-shadow: 0 6px 16px -6px rgba(15,23,42,.45);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -8px rgba(15,23,42,.5); }
+  .btn:focus-visible, .nav-btn:focus-visible, .dot:focus-visible, .card__more:focus-visible, .modal__close:focus-visible {
+    outline: 3px solid #2563eb; outline-offset: 3px;
+  }
+
+  /* ============ Stars ============ */
+  .stars { position: relative; display: inline-block; line-height: 0; white-space: nowrap; }
+  .stars svg { width: var(--s, 18px); height: var(--s, 18px); display: inline-block; }
+  .stars__base path { fill: var(--star-off); }
+  .stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; width: var(--pct, 100%); }
+  .stars__fill path { fill: var(--star); }
+
+  /* ============ Carousel ============ */
+  .carousel { position: relative; }
+  .carousel__viewport {
+    display: flex; gap: var(--gap); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* respiro para a sombra dos cards não ser cortada */
+    padding: 8px 4px 28px; margin: -8px -4px -28px;
+  }
+  .carousel__viewport::-webkit-scrollbar { display: none; }
+
+  .card {
+    flex: 0 0 calc((100% - var(--gap) * (var(--per-view) - 1)) / var(--per-view));
+    scroll-snap-align: start;
+    display: flex; flex-direction: column; gap: 18px;
+    padding: 28px; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); min-height: 340px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 18px 32px -18px rgba(15,23,42,.28); border-color: #cbd5e1; }
+
+  .card__text {
+    margin: 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.65;
+    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card__more {
+    align-self: flex-start; background: none; border: 0; padding: 0; margin-top: -6px;
+    font: inherit; font-weight: 700; font-size: .9rem; color: var(--ink); cursor: pointer;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line);
+    transition: text-decoration-color .2s;
+  }
+  .card__more:hover { text-decoration-color: var(--ink); }
+  .card__more[hidden] { display: none; }
+
+  .card__foot { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
+  .avatar {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
+    display: grid; place-items: center; font-weight: 700; font-size: .95rem; color: #fff;
+    background: var(--avatar-bg, #64748b);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card__who { min-width: 0; flex: 1; }
+  .card__name { display: block; font-weight: 700; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card__date { display: block; font-size: .8rem; color: var(--ink-muted); }
+  .card__src { flex: none; width: 22px; height: 22px; }
+
+  /* ============ Controls ============ */
+  .controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 40px; }
+  .nav-btn {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    box-shadow: 0 2px 6px rgba(15,23,42,.06); transition: all .2s ease;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); transform: scale(1.05); }
+  .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .nav-btn svg { width: 18px; height: 18px; }
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    background: #cbd5e1; transition: width .3s ease, background .3s ease;
+  }
+  .dot[aria-current="true"] { width: 26px; background: var(--ink); }
+
+  /* ============ Modal ============ */
+  .modal { border: 0; padding: 0; border-radius: 24px; width: min(560px, calc(100% - 32px)); max-height: 85vh; color: var(--ink); background: var(--surface); box-shadow: 0 30px 80px -20px rgba(15,23,42,.45); }
+  .modal::backdrop { background: rgba(15,23,42,.55); backdrop-filter: blur(3px); }
+  .modal__body { padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+  .modal__text { margin: 0; line-height: 1.7; color: var(--ink-soft); white-space: pre-line; overflow-y: auto; max-height: 45vh; }
+  .modal__close {
+    position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%;
+    border: 0; background: #f1f5f9; cursor: pointer; font-size: 1.2rem; line-height: 1; color: var(--ink);
+  }
+  .modal__close:hover { background: #e2e8f0; }
+
+  /* ============ Responsivo ============ */
+  @media (max-width: 1024px) { .reviews { --per-view: 2; } }
+  @media (max-width: 640px) {
+    .reviews { --per-view: 1.08; --gap: 16px; }
+    .card { padding: 22px; min-height: 320px; }
+    .reviews__head { align-items: flex-start; }
+    .btn { width: 100%; }
+    .controls { margin-top: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reviews * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<section class="reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="reviews__inner">
+
+    <header class="reviews__head">
+      <div>
+        <h2 class="reviews__title" id="reviews-title">O que nossos clientes dizem</h2>
+        <div class="summary">
+          <span class="summary__score" id="rv-score"></span>
+          <span id="rv-stars"></span>
+          <span class="summary__count" id="rv-count"></span>
+          <span class="summary__source">
+            <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><use href="#g-logo"/></svg>
+            Avaliações do Google
+          </span>
+        </div>
+      </div>
+      <a class="btn" id="rv-cta" href="#" target="_blank" rel="noopener">Avaliar no Google</a>
+    </header>
+
+    <div class="carousel" role="region" aria-roledescription="carrossel" aria-label="Avaliações de clientes">
+      <div class="carousel__viewport" id="rv-track" tabindex="0"></div>
+
+      <div class="controls">
+        <button class="nav-btn" id="rv-prev" type="button" aria-label="Avaliações anteriores">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="dots" id="rv-dots" role="group" aria-label="Choose page"></div>
+        <button class="nav-btn" id="rv-next" type="button" aria-label="Próximas avaliações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="modal" id="rv-modal" aria-labelledby="rv-modal-name">
+    <button class="modal__close" type="button" aria-label="Fechar" id="rv-close">&times;</button>
+    <div class="modal__body">
+      <span id="rv-modal-stars"></span>
+      <p class="modal__text" id="rv-modal-text"></p>
+      <div class="card__foot" style="margin-top:0">
+        <div id="rv-modal-avatar"></div>
+        <div class="card__who">
+          <span class="card__name" id="rv-modal-name"></span>
+          <span class="card__date" id="rv-modal-date"></span>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Logo do Google reutilizável -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="g-logo">
+        <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/>
+        <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/>
+        <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/>
+      </g>
+    </defs>
+  </svg>
+</section>
+
+<script>
+(() => {
+  /* ================= CONFIGURAÇÃO ================= */
+  const CONFIG = {
+    rating: 5,
+    totalReviews: 6,
+    reviewUrl: "https://www.google.com/maps/search/?api=1&query=Batershop%20Baterias%20Taguatinga%20Norte",
+    autoplayMs: 6000,
+    labels: { readMore: "Ler mais", basedOn: "Com base em" }
+  };
+
+  const REVIEWS = [
+    { name: "Celso Rios de Oliveira", date: "Avaliação de cliente", rating: 5, avatar: "",
+      text: "Bom atendimento. Muito honestos. Já ia comprar uma bateria nova, mas detectaram que a minha antiga ainda estava na garantia. E ainda me emprestaram uma bateria reserva até que o processo de verificação da garantia da bateria fosse concluída. Resultado: Era só problema de carga, deram uma boa carga lenta e a bateria ficou boa novamente. Solucionaram meu problema e não gastei nada. Ainda existe gente honesta no mundo." },
+    { name: "Jason Rodrigues", date: "Avaliação de cliente", rating: 5, avatar: "",
+      text: "Sempre que eu preciso de uma bateria procuro Batershop, sempre com bom atendimento e preço justo sou cliente desde 2019, e fica aqui meu sincero agradecimento por sempre ser muito bem atendido em especial pelo Rangel, obrigado mesmo, desejo sucesso pra vocês!!!" },
+    { name: "José Pompílio Gonzaga", date: "Avaliação de cliente", rating: 5, avatar: "",
+      text: "Excelente atendimento. Rápido no orçamento e também no serviço. O Rangel, que foi quem fez a troca da bateria, foi atencioso e eficiente. Recomendo!" },
+    { name: "Eduardo Vinicius Coelho", date: "Avaliação de cliente", rating: 5, avatar: "",
+      text: "Gostei muito, o rapaz que trocou a bateria informou antes de medir a bateria quais valores deveriam ser atingido para manter a bateria antiga ou substituir. Trocou super rápido. Indico muito!" },
+    { name: "Munize Gonçalves", date: "Avaliação de cliente", rating: 5, avatar: "",
+      text: "Meu carro acabou a bateria no meio da rua, eu liguei pra Batershop, falei com o proprietário e na mesma hora eles enviaram o colaborador deles para me socorrer. Gente vocês estão de parabéns a qualidade no atendimento, a rapidez e a presteza com que me atenderam superam qualquer um. Vocês são top" },
+    { name: "Hudson Coutinho", date: "Avaliação de cliente", rating: 5, avatar: "",
+      text: "Recebi um excelente atendimento , preço justo, recomendo e voltarei quando precisar novamente. Agradecimento pela agilidade na troca de minha bateria. até breve." }
+  ];
+
+  /* ================= HELPERS ================= */
+  const $ = (id) => document.getElementById(id);
+  const STAR = '<path d="M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6L2.5 9.1l6.6-.8z"/>';
+  const row = () => '<svg viewBox="0 0 24 24" aria-hidden="true">' + STAR + '</svg>';
+  function stars(value, size = 18) {
+    const pct = Math.max(0, Math.min(5, value)) / 5 * 100;
+    const five = row().repeat(5);
+    return `<span class="stars" role="img" aria-label="${value} out of 5 stars" style="--s:${size}px;--pct:${pct}%">
+      <span class="stars__base">${five}</span><span class="stars__fill" aria-hidden="true">${five}</span></span>`;
+  }
+  const COLORS = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#14b8a6"];
+  function avatar(r) {
+    if (r.avatar) return `<span class="avatar"><img src="${r.avatar}" alt="" loading="lazy"></span>`;
+    const initials = r.name.split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+    const bg = COLORS[[...r.name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+    return `<span class="avatar" style="--avatar-bg:${bg}" aria-hidden="true">${initials}</span>`;
+  }
+  const esc = (s) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* ================= RENDER ================= */
+  $("rv-score").textContent = CONFIG.rating.toFixed(1);
+  $("rv-stars").innerHTML = stars(CONFIG.rating, 20);
+  $("rv-count").textContent = `${CONFIG.labels.basedOn} ${CONFIG.totalReviews} avaliações`;
+  $("rv-cta").href = CONFIG.reviewUrl;
+
+  const track = $("rv-track");
+  track.innerHTML = REVIEWS.map((r, i) => `
+    <article class="card" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${REVIEWS.length}">
+      ${stars(r.rating)}
+      <p class="card__text">${esc(r.text)}</p>
+      <button class="card__more" type="button" data-i="${i}" hidden>${CONFIG.labels.readMore}</button>
+      <div class="card__foot">
+        ${avatar(r)}
+        <div class="card__who"><span class="card__name">${esc(r.name)}</span><span class="card__date">${esc(r.date)}</span></div>
+        <svg class="card__src" viewBox="0 0 48 48" aria-label="Google"><use href="#g-logo"/></svg>
+      </div>
+    </article>`).join("");
+
+  // Só mostra "Read more" quando o texto realmente foi cortado
+  const refreshMore = () => track.querySelectorAll(".card").forEach(card => {
+    const p = card.querySelector(".card__text");
+    card.querySelector(".card__more").hidden = !(p.scrollHeight > p.clientHeight + 1);
+  });
+
+  /* ================= MODAL ================= */
+  const modal = $("rv-modal");
+  track.addEventListener("click", (e) => {
+    const b = e.target.closest(".card__more"); if (!b) return;
+    const r = REVIEWS[+b.dataset.i];
+    $("rv-modal-stars").innerHTML = stars(r.rating, 20);
+    $("rv-modal-text").textContent = r.text;
+    $("rv-modal-avatar").innerHTML = avatar(r);
+    $("rv-modal-name").textContent = r.name;
+    $("rv-modal-date").textContent = r.date;
+    modal.showModal();
+  });
+  $("rv-close").addEventListener("click", () => modal.close());
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
+  /* ================= NAVEGAÇÃO ================= */
+  const prev = $("rv-prev"), next = $("rv-next"), dotsEl = $("rv-dots");
+  const maxScroll = () => track.scrollWidth - track.clientWidth;
+  const pages = () => Math.max(1, Math.ceil(track.scrollWidth / track.clientWidth - 0.05));
+  const step = () => {
+    const c = track.querySelector(".card"); const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const w = c.offsetWidth + gap;
+    return Math.max(1, Math.floor(track.clientWidth / w + 0.05)) * w;
+  };
+
+  function buildDots() {
+    const n = pages();
+    dotsEl.innerHTML = Array.from({ length: n }, (_, i) =>
+      `<button class="dot" type="button" data-p="${i}" aria-label="Ir para a página ${i + 1}"></button>`).join("");
+    dotsEl.style.display = n > 1 ? "flex" : "none";
+    update();
+  }
+  function update() {
+    const max = maxScroll(), n = pages();
+    const idx = max <= 0 ? 0 : Math.round(track.scrollLeft / max * (n - 1));
+    dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === idx));
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft >= max - 2;
+  }
+  const go = (left) => track.scrollTo({ left, behavior: "smooth" });
+  prev.addEventListener("click", () => go(track.scrollLeft - step()));
+  next.addEventListener("click", () => go(track.scrollLeft + step()));
+  dotsEl.addEventListener("click", (e) => {
+    const d = e.target.closest(".dot"); if (!d) return;
+    const n = pages(); go(n <= 1 ? 0 : (+d.dataset.p / (n - 1)) * maxScroll());
+  });
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); next.click(); }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); prev.click(); }
+  });
+  let raf; track.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+  new ResizeObserver(() => { buildDots(); refreshMore(); }).observe(track);
+
+  /* ================= AUTOPLAY (pausa ao interagir) ================= */
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (CONFIG.autoplayMs > 0 && !reduce) {
+    let timer, paused = false;
+    const tick = () => { if (paused || document.hidden) return;
+      track.scrollLeft >= maxScroll() - 2 ? go(0) : go(track.scrollLeft + step()); };
+    const start = () => { stop(); timer = setInterval(tick, CONFIG.autoplayMs); };
+    const stop = () => clearInterval(timer);
+    const root = track.closest(".carousel");
+    ["mouseenter", "focusin", "touchstart"].forEach(ev => root.addEventListener(ev, () => { paused = true; }, { passive: true }));
+    ["mouseleave", "focusout"].forEach(ev => root.addEventListener(ev, () => { paused = false; }));
+    modal.addEventListener("close", () => { paused = false; });
+    modal.addEventListener("show", () => { paused = true; });
+    start();
+  }
+})();
+</script>
+</body>
+</html>

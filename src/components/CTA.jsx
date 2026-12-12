@@ -15,7 +15,7 @@ function CTA() {
                     target="_blank"
                     className="bg-green-500 hover:bg-green-600 transition px-10 py-5 rounded-2xl text-lg font-bold shadow-xl"
                 >
-                    FAZER ORÇAMENTO AGORA
+                    FAZER ORÇAMENTO
                 </a>
             </div>
         </section>
