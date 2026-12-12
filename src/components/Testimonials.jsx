@@ -82,14 +82,24 @@ const Testimonials = () => {
                     <h2 className="text-3xl md:text-4xl font-bold mb-4">
                         O que nossos clientes dizem
                     </h2>
-                    <div className="flex flex-wrap items-center justify-center gap-2 text-gray-600">
-                        <span className="text-xl font-bold text-slate-950">5.0</span>
-                        <div className="flex text-yellow-400" aria-label="5 de 5 estrelas">
-                            {[...Array(5)].map((_, i) => (
-                                <Star key={i} size={18} className="fill-current" />
-                            ))}
+                    <div className="flex flex-col items-center justify-center gap-4 text-gray-600">
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                            <span className="text-xl font-bold text-slate-950">5.0</span>
+                            <div className="flex text-yellow-400" aria-label="5 de 5 estrelas">
+                                {[...Array(5)].map((_, i) => (
+                                    <Star key={i} size={18} className="fill-current" />
+                                ))}
+                            </div>
+                            <span>Com base em 6 avaliações no Google</span>
                         </div>
-                        <span>Com base em 6 avaliações no Google</span>
+                        <a
+                            href="https://www.google.com/maps?cid=3133053218419491699&hl=pt-BR"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center rounded-full border border-slate-300 px-6 py-3 text-sm font-bold text-slate-950 transition hover:border-slate-950 hover:bg-slate-950 hover:text-white"
+                        >
+                            Avaliar no Google
+                        </a>
                     </div>
                 </motion.div>
 
