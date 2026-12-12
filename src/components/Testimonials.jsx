@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, X } from "lucide-react";
 
 const testimonials = [
     {
@@ -43,6 +43,7 @@ const testimonials = [
 const Testimonials = () => {
     const trackRef = useRef(null);
     const [activePage, setActivePage] = useState(0);
+    const [selectedReview, setSelectedReview] = useState(null);
 
     const scrollByCard = (direction) => {
         const track = trackRef.current;
@@ -116,59 +117,48 @@ const Testimonials = () => {
                         className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scrollbar-hide"
                         style={{ scrollbarWidth: "none" }}
                     >
-                        {testimonials.map((item, index) => (
-                            <motion.article
-                                key={item.name}
-                                tabIndex="0"
-                                initial={{ opacity: 0, y: 40 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.45, delay: index * 0.05 }}
-                                viewport={{ once: true, amount: 0.15 }}
-                                className="group relative min-w-[85%] sm:min-w-[48%] lg:min-w-[31.7%] snap-start min-h-[390px] overflow-hidden rounded-lg border border-slate-200 bg-slate-50 text-left shadow-md outline-none transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl focus:-translate-y-1 focus:border-slate-300 focus:shadow-xl"
-                            >
-                                <div className="flex h-32 items-center justify-center bg-gradient-to-br from-yellow-300 via-amber-100 to-slate-100">
-                                    {item.image ? (
-                                        <img
-                                            src={item.image}
-                                            alt={item.name}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="grid h-20 w-20 place-items-center rounded-full border-4 border-white bg-slate-950 text-2xl font-bold text-white shadow-lg" aria-label={`Avatar de ${item.name}`}>
-                                            {item.name.split(" ").map((word) => word[0]).slice(0, 2).join("").toUpperCase()}
-                                        </div>
-                                    )}
-                                </div>
+                        {testimonials.map((item, index) => {
+                            const initials = item.name.split(" ").map((word) => word[0]).slice(0, 2).join("").toUpperCase();
 
-                                <div className="p-7">
-                                    <div className="mb-4 flex text-yellow-400" aria-label="5 de 5 estrelas">
+                            return (
+                                <motion.article
+                                    key={item.name}
+                                    initial={{ opacity: 0, y: 40 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.45, delay: index * 0.05 }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    className="group min-w-[85%] sm:min-w-[48%] lg:min-w-[31.7%] snap-start flex min-h-[340px] flex-col gap-4 rounded-[20px] border border-slate-200 bg-slate-50 p-7 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_32px_-18px_rgba(15,23,42,.28)]"
+                                >
+                                    <div className="flex text-yellow-400" aria-label="5 de 5 estrelas">
                                         {[...Array(5)].map((_, i) => (
                                             <Star key={i} size={18} className="fill-current" />
                                         ))}
                                     </div>
-                                    <p className="mb-6 line-clamp-4 text-gray-600 leading-relaxed">"{item.text}"</p>
-                                    <div className="border-t border-slate-200 pt-4">
-                                        <h4 className="font-semibold text-slate-950">{item.name}</h4>
-                                        <span className="text-sm text-slate-500">Avaliação no Google</span>
-                                    </div>
-                                </div>
-
-                                <div className="absolute inset-0 flex translate-y-full flex-col justify-between bg-slate-950 p-7 text-white transition-transform duration-300 ease-out group-hover:translate-y-0 group-focus:translate-y-0">
-                                    <div>
-                                        <div className="mb-5 flex text-yellow-400" aria-hidden="true">
-                                            {[...Array(5)].map((_, i) => (
-                                                <Star key={i} size={18} className="fill-current" />
-                                            ))}
+                                    <p className="line-clamp-6 flex-1 text-[15px] leading-7 text-slate-600">"{item.text}"</p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedReview(item)}
+                                        className="self-start border-0 bg-transparent p-0 text-sm font-bold text-slate-950 underline decoration-slate-300 underline-offset-4 transition hover:decoration-slate-950"
+                                    >
+                                        Ler mais
+                                    </button>
+                                    <div className="flex items-center gap-3 border-t border-slate-200 pt-4">
+                                        {item.image ? (
+                                            <img src={item.image} alt={item.name} className="h-11 w-11 rounded-full object-cover" />
+                                        ) : (
+                                            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-500 text-sm font-bold text-white" aria-label={`Avatar de ${item.name}`}>
+                                                {initials}
+                                            </div>
+                                        )}
+                                        <div className="min-w-0 flex-1">
+                                            <h4 className="truncate font-bold text-slate-950">{item.name}</h4>
+                                            <span className="text-sm text-slate-500">Avaliação no Google</span>
                                         </div>
-                                        <p className="text-sm leading-7 text-slate-100">"{item.text}"</p>
+                                        <span className="text-xl font-bold text-blue-600" aria-label="Google">G</span>
                                     </div>
-                                    <div className="border-t border-slate-700 pt-4">
-                                        <h4 className="font-bold text-white">{item.name}</h4>
-                                        <span className="text-sm text-slate-300">Avaliação no Google</span>
-                                    </div>
-                                </div>
-                            </motion.article>
-                        ))}
+                                </motion.article>
+                            );
+                        })}
                     </div>
 
                     <div className="mt-2 flex items-center justify-center gap-4">
@@ -205,6 +195,48 @@ const Testimonials = () => {
                     </div>
                 </div>
             </div>
+
+            {selectedReview && (
+                <div
+                    className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 px-4 backdrop-blur-sm"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="review-modal-name"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) setSelectedReview(null);
+                    }}
+                >
+                    <div className="relative w-full max-w-lg rounded-2xl bg-white p-7 shadow-2xl md:p-8">
+                        <button
+                            type="button"
+                            onClick={() => setSelectedReview(null)}
+                            aria-label="Fechar avaliação"
+                            className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-950 transition hover:bg-slate-200"
+                        >
+                            <X size={18} />
+                        </button>
+                        <div className="mb-5 flex text-yellow-400" aria-label="5 de 5 estrelas">
+                            {[...Array(5)].map((_, i) => (
+                                <Star key={i} size={19} className="fill-current" />
+                            ))}
+                        </div>
+                        <p className="max-h-[45vh] overflow-y-auto pr-2 leading-7 text-slate-600">"{selectedReview.text}"</p>
+                        <div className="mt-6 flex items-center gap-3 border-t border-slate-200 pt-5">
+                            {selectedReview.image ? (
+                                <img src={selectedReview.image} alt={selectedReview.name} className="h-11 w-11 rounded-full object-cover" />
+                            ) : (
+                                <div className="grid h-11 w-11 place-items-center rounded-full bg-slate-500 text-sm font-bold text-white">
+                                    {selectedReview.name.split(" ").map((word) => word[0]).slice(0, 2).join("").toUpperCase()}
+                                </div>
+                            )}
+                            <div>
+                                <h4 id="review-modal-name" className="font-bold text-slate-950">{selectedReview.name}</h4>
+                                <span className="text-sm text-slate-500">Avaliação no Google</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </section>
     );
 };
