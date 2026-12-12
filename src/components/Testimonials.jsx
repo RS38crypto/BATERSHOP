@@ -47,6 +47,36 @@ const testimonials = [
         image: "",
         text: "Recebi um excelente atendimento , preço justo, recomendo e voltarei quando precisar novamente. Agradecimento pela agilidade na troca de minha bateria. até breve.",
     },
+
+    {
+        name: "William Dos Santos",
+        image: "",
+        text: "Comprei bateria pra minha moto, e para o meu carro... Muito satisfeito com atendimento e preços do pessoal, Recomendo.",
+    },
+
+    {
+        name: "Cleide Alves",
+        image: "",
+        text: "Excelente atendimento , preços ótimo , super indico , sou cliente a mas de 5 anos !",
+    },
+
+    {
+        name: "Patricia Gomes Silva",
+        image: "",
+        text: "Atendimento rápido, preço justo, nos tirou do sufoco na rua... Excelente atendimento",
+    },
+
+    {
+        name: "Wilson Matos de Souza",
+        image: "",
+        text: "Serviço perfeito!!!! Proficionalismo exemplar. Super recomendo!!!!",
+    },
+
+    {
+        name: "21 Agência Produtora 21",
+        image: "",
+        text: "Cliente a mais de cinco anos e nunca tive qualquer tipo de problema, com atendimento ou baterias compradas lá",
+    },
 ];
 
 const Testimonials = () => {
@@ -106,7 +136,7 @@ const Testimonials = () => {
                                     <Star key={i} size={18} className="fill-current" />
                                 ))}
                             </div>
-                            <span>Com base em 6 avaliações no Google</span>
+                            <span>Com base em 11 avaliações no Google</span>
                         </div>
                         <a
                             href="https://www.google.com/maps?cid=3133053218419491699&hl=pt-BR"
@@ -132,9 +162,9 @@ const Testimonials = () => {
                             return (
                                 <motion.article
                                     key={item.name}
-                                    initial={{ opacity: 0, y: 40 }}
+                                    initial={{ opacity: 1, y: 0 }}
                                     whileInView={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.45, delay: index * 0.05 }}
+                                    transition={{ duration: 0.12 }}
                                     viewport={{ once: true, amount: 0.15 }}
                                     className="group min-w-[85%] sm:min-w-[48%] lg:min-w-[31.7%] snap-start flex min-h-[340px] flex-col gap-4 rounded-[20px] border border-slate-200 bg-slate-50 p-7 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_32px_-18px_rgba(15,23,42,.28)]"
                                 >
