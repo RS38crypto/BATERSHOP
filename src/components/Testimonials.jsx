@@ -91,28 +91,47 @@ const Testimonials = () => {
         const card = track.querySelector("article");
         const gap = 24;
         const distance = card ? card.offsetWidth + gap : track.clientWidth;
-        track.scrollBy({ left: distance * direction, behavior: "smooth" });
+        const maxScroll = track.scrollWidth - track.clientWidth;
+
+        if (direction > 0) {
+            if (track.scrollLeft >= maxScroll - 2) {
+                track.scrollTo({ left: 0, behavior: "smooth" });
+            } else {
+                track.scrollBy({ left: distance, behavior: "smooth" });
+            }
+            return;
+        }
+
+        if (track.scrollLeft <= 2) {
+            track.scrollTo({ left: maxScroll, behavior: "smooth" });
+        } else {
+            track.scrollBy({ left: -distance, behavior: "smooth" });
+        }
     };
 
     const updateActivePage = () => {
         const track = trackRef.current;
         if (!track) return;
 
-        const card = track.querySelector("article");
-        if (!card) return;
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll <= 0) {
+            setActivePage(0);
+            return;
+        }
 
-        const cardDistance = card.offsetWidth + 24;
-        setActivePage(Math.round(track.scrollLeft / cardDistance));
+        const pageCount = testimonials.length;
+        setActivePage(Math.round((track.scrollLeft / maxScroll) * (pageCount - 1)));
     };
 
     const goToPage = (page) => {
         const track = trackRef.current;
         if (!track) return;
 
-        const card = track.querySelector("article");
-        if (!card) return;
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        const pageCount = testimonials.length;
+        const left = pageCount <= 1 ? 0 : (page / (pageCount - 1)) * maxScroll;
 
-        track.scrollTo({ left: page * (card.offsetWidth + 24), behavior: "smooth" });
+        track.scrollTo({ left, behavior: "smooth" });
     };
 
     return (
