@@ -317,32 +317,75 @@
     return Math.max(1, Math.floor(track.clientWidth / w + 0.05)) * w;
   };
 
+  let activeIndex = 0;
+  let programmaticScroll = false;
+  let programmaticTimer;
+
   function buildDots() {
     const n = pages();
     dotsEl.innerHTML = Array.from({ length: n }, (_, i) =>
-      `<button class="dot" type="button" data-p="${i}" aria-label="Ir para a página ${i + 1}"></button>`).join("");
+      `<button class="dot" type="button" data-p="${i}" aria-label="Ir para a avaliação ${i + 1}"></button>`).join("");
     dotsEl.style.display = n > 1 ? "flex" : "none";
     update();
   }
+  function goToIndex(index) {
+    const cards = Array.from(track.querySelectorAll(".card"));
+    activeIndex = (index + cards.length) % cards.length;
+    const card = cards[activeIndex];
+    if (!card) return;
+    dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === activeIndex));
+    programmaticScroll = true;
+    clearTimeout(programmaticTimer);
+    programmaticTimer = setTimeout(() => { programmaticScroll = false; }, 700);
+    const left = activeIndex === cards.length - 1
+      ? track.scrollWidth - track.clientWidth
+      : card.offsetLeft - track.offsetLeft;
+    go(left);
+  }
   function update() {
-    const max = maxScroll(), n = pages();
-    const idx = max <= 0 ? 0 : Math.round(track.scrollLeft / max * (n - 1));
-    dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === idx));
-    prev.disabled = false;
-    next.disabled = false;
+    if (programmaticScroll) return;
+    const cards = Array.from(track.querySelectorAll(".card"));
+    if (!cards.length) return;
+
+    const max = maxScroll();
+    if (max <= 0) {
+      activeIndex = 0;
+      dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === activeIndex));
+      return;
+    }
+    if (track.scrollLeft >= max - 2) {
+      activeIndex = cards.length - 1;
+      dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === activeIndex));
+      return;
+    }
+
+    const trackLeft = track.getBoundingClientRect().left;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+      const distance = Math.abs(card.getBoundingClientRect().left - trackLeft);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    activeIndex = closestIndex;
+    dotsEl.querySelectorAll(".dot").forEach((d, i) => d.setAttribute("aria-current", i === activeIndex));
   }
   const go = (left) => track.scrollTo({ left, behavior: "smooth" });
-  prev.addEventListener("click", () => go(track.scrollLeft <= 2 ? maxScroll() : track.scrollLeft - step()));
-  next.addEventListener("click", () => go(track.scrollLeft >= maxScroll() - 2 ? 0 : track.scrollLeft + step()));
+  prev.addEventListener("click", () => goToIndex(activeIndex - 1));
+  next.addEventListener("click", () => goToIndex(activeIndex + 1));
   dotsEl.addEventListener("click", (e) => {
     const d = e.target.closest(".dot"); if (!d) return;
-    const n = pages(); go(n <= 1 ? 0 : (+d.dataset.p / (n - 1)) * maxScroll());
+    goToIndex(+d.dataset.p);
   });
   track.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") { e.preventDefault(); next.click(); }
     if (e.key === "ArrowLeft")  { e.preventDefault(); prev.click(); }
   });
-  let raf; track.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+  let raf;
   new ResizeObserver(() => { buildDots(); refreshMore(); }).observe(track);
 
   /* ================= AUTOPLAY (pausa ao interagir) ================= */
