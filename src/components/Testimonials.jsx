@@ -162,10 +162,10 @@ const Testimonials = () => {
                             return (
                                 <motion.article
                                     key={item.name}
-                                    initial={{ opacity: 1, y: 0 }}
+                                    initial={{ opacity: 0, y: 18 }}
                                     whileInView={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.12 }}
-                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.22, delay: (index % 3) * 0.04, ease: "easeOut" }}
+                                    viewport={{ once: true, amount: 0.12 }}
                                     className="group min-w-[85%] sm:min-w-[48%] lg:min-w-[31.7%] snap-start flex min-h-[340px] flex-col gap-4 rounded-[20px] border border-slate-200 bg-slate-50 p-7 text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_32px_-18px_rgba(15,23,42,.28)]"
                                 >
                                     <div className="flex text-yellow-400" aria-label="5 de 5 estrelas">
