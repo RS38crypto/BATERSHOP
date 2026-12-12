@@ -81,56 +81,41 @@ const testimonials = [
 
 const Testimonials = () => {
     const trackRef = useRef(null);
+    const programmaticScrollRef = useRef(false);
+    const programmaticTimerRef = useRef(null);
     const [activePage, setActivePage] = useState(0);
     const [selectedReview, setSelectedReview] = useState(null);
 
     const scrollByCard = (direction) => {
-        const track = trackRef.current;
-        if (!track) return;
+        const nextIndex = direction > 0
+            ? (activePage + 1) % testimonials.length
+            : (activePage - 1 + testimonials.length) % testimonials.length;
 
-        const card = track.querySelector("article");
-        const gap = 24;
-        const distance = card ? card.offsetWidth + gap : track.clientWidth;
-        const maxScroll = track.scrollWidth - track.clientWidth;
-
-        if (direction > 0) {
-            if (track.scrollLeft >= maxScroll - 2) {
-                track.scrollTo({ left: 0, behavior: "smooth" });
-            } else {
-                track.scrollBy({ left: distance, behavior: "smooth" });
-            }
-            return;
-        }
-
-        if (track.scrollLeft <= 2) {
-            track.scrollTo({ left: maxScroll, behavior: "smooth" });
-        } else {
-            track.scrollBy({ left: -distance, behavior: "smooth" });
-        }
+        goToPage(nextIndex);
     };
 
     const updateActivePage = () => {
-        const track = trackRef.current;
-        if (!track) return;
-
-        const maxScroll = track.scrollWidth - track.clientWidth;
-        if (maxScroll <= 0) {
-            setActivePage(0);
-            return;
-        }
-
-        const pageCount = testimonials.length;
-        setActivePage(Math.round((track.scrollLeft / maxScroll) * (pageCount - 1)));
+        // Bolha ativa é controlada pelas ações de navegação para evitar
+        // que o último card seja calculado com uma posição aproximada.
     };
 
     const goToPage = (page) => {
         const track = trackRef.current;
         if (!track) return;
 
-        const maxScroll = track.scrollWidth - track.clientWidth;
-        const pageCount = testimonials.length;
-        const left = pageCount <= 1 ? 0 : (page / (pageCount - 1)) * maxScroll;
+        const card = track.querySelectorAll("article")[page];
+        if (!card) return;
 
+        setActivePage(page);
+        programmaticScrollRef.current = true;
+        clearTimeout(programmaticTimerRef.current);
+        programmaticTimerRef.current = setTimeout(() => {
+            programmaticScrollRef.current = false;
+            setActivePage(page);
+        }, 700);
+        const left = page === testimonials.length - 1
+            ? track.scrollWidth - track.clientWidth
+            : card.offsetLeft - track.offsetLeft;
         track.scrollTo({ left, behavior: "smooth" });
     };
 
@@ -171,7 +156,6 @@ const Testimonials = () => {
                 <div className="relative">
                     <div
                         ref={trackRef}
-                        onScroll={updateActivePage}
                         className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-6 scrollbar-hide"
                         style={{ scrollbarWidth: "none" }}
                     >
