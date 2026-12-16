@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://RS38crypto.github.io/BATERSHOP/sitemap.xml
+Sitemap: https://batershopbaterias.com/sitemap.xml
